@@ -119,17 +119,27 @@ export default function TechSphere() {
         ctx.font = `bold ${Math.max(10, 13 * scale)}px var(--font-geist-mono), monospace`;
         
         // Depth-dependent color transitions (front items are cyan, back are purple)
+        const isLight = document.body.classList.contains("light-mode");
         const textOpacity = 0.2 + alpha * 0.8;
-        const r = Math.floor(6 + (124 - 6) * alpha);
-        const g = Math.floor(182 + (58 - 182) * alpha);
-        const b = Math.floor(212 + (237 - 212) * alpha);
+        let r, g, b;
+        if (isLight) {
+          // In light mode: fade from dark slate (front) to soft indigo (back)
+          r = Math.floor(15 + (79 - 15) * alpha);
+          g = Math.floor(23 + (70 - 23) * alpha);
+          b = Math.floor(42 + (229 - 42) * alpha);
+        } else {
+          // In dark mode: cyan (front) to purple (back)
+          r = Math.floor(6 + (124 - 6) * alpha);
+          g = Math.floor(182 + (58 - 182) * alpha);
+          b = Math.floor(212 + (237 - 212) * alpha);
+        }
         
         ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${textOpacity})`;
 
         // Glow effect for items at the foreground
         if (scale > 1.1) {
           ctx.shadowBlur = 10;
-          ctx.shadowColor = "rgba(6, 182, 212, 0.4)";
+          ctx.shadowColor = isLight ? "rgba(79, 70, 229, 0.25)" : "rgba(6, 182, 212, 0.4)";
         } else {
           ctx.shadowBlur = 0;
         }

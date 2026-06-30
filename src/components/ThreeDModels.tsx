@@ -199,17 +199,38 @@ interface FloatingObjectProps {
 
 export function Scroll3DObject({ type, className = "" }: FloatingObjectProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [scrollY, setScrollY] = useState(0);
+  const scrollYRef = useRef(0);
+  const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setIsVisible(entry.isIntersecting);
+      },
+      { threshold: 0.05 }
+    );
+    observer.observe(canvas);
+
+    return () => {
+      observer.disconnect();
+    };
+  }, []);
+
+  useEffect(() => {
+    scrollYRef.current = window.scrollY;
     const handleScroll = () => {
-      setScrollY(window.scrollY);
+      scrollYRef.current = window.scrollY;
     };
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
   useEffect(() => {
+    if (!isVisible) return;
+
     const canvas = canvasRef.current;
     if (!canvas) return;
 
@@ -258,9 +279,10 @@ export function Scroll3DObject({ type, className = "" }: FloatingObjectProps) {
       ctx.clearRect(0, 0, width, height);
 
       // Rotate based on scroll delta
-      angleY = scrollY * 0.003;
-      angleX = scrollY * 0.0015;
-      angleZ = scrollY * 0.0008;
+      const sY = scrollYRef.current;
+      angleY = sY * 0.003;
+      angleX = sY * 0.0015;
+      angleZ = sY * 0.0008;
 
       const cosX = Math.cos(angleX), sinX = Math.sin(angleX);
       const cosY = Math.cos(angleY), sinY = Math.sin(angleY);
@@ -294,10 +316,30 @@ export function Scroll3DObject({ type, className = "" }: FloatingObjectProps) {
       });
 
       // Draw Edges
-      ctx.strokeStyle = color;
+      const isLight = document.body.classList.contains("light-mode");
+      let activeColor = color;
+      if (isLight) {
+        switch (type) {
+          case "chip": activeColor = "rgba(124, 58, 237, 0.6)"; break;
+          case "laptop": activeColor = "rgba(79, 70, 229, 0.6)"; break;
+          case "phone": activeColor = "rgba(219, 39, 119, 0.6)"; break;
+          case "microphone": activeColor = "rgba(5, 150, 105, 0.6)"; break;
+          case "brain": activeColor = "rgba(79, 70, 229, 0.6)"; break;
+        }
+      } else {
+        switch (type) {
+          case "chip": activeColor = "rgba(168, 85, 247, 0.45)"; break;
+          case "laptop": activeColor = "rgba(6, 182, 212, 0.45)"; break;
+          case "phone": activeColor = "rgba(236, 72, 153, 0.45)"; break;
+          case "microphone": activeColor = "rgba(52, 211, 153, 0.45)"; break;
+          case "brain": activeColor = "rgba(129, 140, 248, 0.45)"; break;
+        }
+      }
+
+      ctx.strokeStyle = activeColor;
       ctx.lineWidth = 1.0;
       ctx.shadowBlur = 4;
-      ctx.shadowColor = color;
+      ctx.shadowColor = activeColor;
 
       model.edges.forEach((edge) => {
         const p1 = projected[edge.a];
@@ -316,7 +358,7 @@ export function Scroll3DObject({ type, className = "" }: FloatingObjectProps) {
     draw();
 
     return () => cancelAnimationFrame(animationFrameId);
-  }, [type, scrollY]);
+  }, [type, isVisible]);
 
   return (
     <canvas

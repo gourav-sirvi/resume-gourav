@@ -17,6 +17,7 @@ import Footer from "@/components/Footer";
 import AIOrbAssistant from "@/components/AIOrbAssistant";
 import Playground from "@/components/Playground";
 import FloatObjectsContainer from "@/components/ThreeDModels";
+import ThemeToggle from "@/components/ThemeToggle";
 
 export default function Home() {
   const [isLoaded, setIsLoaded] = useState(false);
@@ -40,6 +41,9 @@ export default function Home() {
 
             {/* Global Pill Navbar */}
             <Navbar />
+
+            {/* Floating Theme Toggle */}
+            <ThemeToggle />
 
             {/* Core Sections */}
             <Hero />

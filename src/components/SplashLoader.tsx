@@ -65,6 +65,20 @@ export default function SplashLoader({ onComplete }: SplashLoaderProps) {
     setTimeout(onComplete, 900); // Allow fadeout animation to complete
   };
 
+  useEffect(() => {
+    if (!showEnter) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Enter" || e.key === " " || e.key.toLowerCase() === "e") {
+        e.preventDefault();
+        handleEnter();
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [showEnter]);
+
   return (
     <AnimatePresence>
       {!isFadingOut && (
@@ -162,19 +176,26 @@ export default function SplashLoader({ onComplete }: SplashLoaderProps) {
             </div>
 
             {/* Enter System Interactive Glow Button */}
-            <div className="h-16 flex items-center justify-center w-full">
+            <div className="h-24 flex flex-col items-center justify-center w-full space-y-2">
               <AnimatePresence>
                 {showEnter && (
-                  <motion.button
+                  <motion.div
                     initial={{ opacity: 0, scale: 0.9, y: 15 }}
                     animate={{ opacity: 1, scale: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.9, y: -15 }}
                     transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                    onClick={handleEnter}
-                    className="px-8 py-3.5 rounded-xl border border-cyan-400/40 bg-cyan-400/5 text-cyan-300 hover:text-white hover:bg-cyan-500/15 hover:border-cyan-400 hover:shadow-[0_0_30px_rgba(6,182,212,0.35)] transition-all cursor-pointer font-mono font-bold tracking-widest text-sm uppercase"
+                    className="flex flex-col items-center"
                   >
-                    Enter OS System
-                  </motion.button>
+                    <button
+                      onClick={handleEnter}
+                      className="px-8 py-3.5 rounded-xl border border-cyan-400/40 bg-cyan-400/5 text-cyan-300 hover:text-white hover:bg-cyan-500/15 hover:border-cyan-400 hover:shadow-[0_0_30px_rgba(6,182,212,0.35)] transition-all cursor-pointer font-mono font-bold tracking-widest text-sm uppercase"
+                    >
+                      Enter OS System
+                    </button>
+                    <span className="text-[10px] font-mono text-slate-500 mt-2.5 tracking-widest text-center animate-pulse uppercase">
+                      [ Or press ENTER / SPACE key to bypass ]
+                    </span>
+                  </motion.div>
                 )}
               </AnimatePresence>
             </div>

@@ -73,7 +73,7 @@ export const resumeData: ResumeData = {
     titles: ["AI Developer", "Front-End Engineer", "Flutter Developer", "Problem Solver"],
     location: "Umargaon, Gujarat",
     phone: "8200179756",
-    email: "gourav.sirvi.work@gmail.com",
+    email: "gouravsirvi765@gmail.com",
     linkedin: "https://www.linkedin.com/in/sirvi-gourav/", // User's LinkedIn
     github: "https://github.com/gourav-sirvi", // User's GitHub
     resumeUrl: "/profile.pdf", // Standard pdf path
@@ -180,6 +180,35 @@ export const resumeData: ResumeData = {
         "False Repetition Counting: Created dynamic state machines requiring full range of movement (e.g. elbow bend < 90° for push-up down-state and > 160° for up-state) to count a single rep."
       ],
       githubUrl: "https://github.com/gourav-sirvi/tasklock",
+    },
+    {
+      id: "editorial-portfolio",
+      title: "Mira Solano Portfolio",
+      tagline: "Premium Editorial Photographer Showcase",
+      description: [
+        "A premium, award-winning photographer portfolio that combines a classic newspaper/editorial aesthetic with modern, cutting-edge interactive elements (glassmorphism layouts, custom cursors, animated film grain, and 3D card tilt effects).",
+        "Presents high-fidelity photography collections using dual-column broadsheet grids, custom media shaders, and localized layout settings."
+      ],
+      techStack: ["HTML5", "Vanilla CSS", "JavaScript", "Animations.css", "Responsive.css", "LocalStorage"],
+      features: [
+        "Newspaper / Editorial Theme: Classic serif-heavy layout with dual-column proportions, dropcaps, kickers, and bylines.",
+        "Cinematic Shutter Loader: A lens-inspired camera shutter page loading overlay that reveals content dynamically.",
+        "Broadsheet & Darkroom Themes: Immersive light ('broadsheet') and dark ('darkroom') options with localized storage caching.",
+        "Micro-Lag Custom Cursor: Dual-ring mouse trailing cursor reacting to clickable headers, anchors, and cards with blending filters.",
+        "Sticky Glassmorphism Nav: Scroll-aware blurred floating menu.",
+        "Parallax Lead Spread: Immersive hover elevations with radial light leakage from behind printed paper."
+      ],
+      architecture: [
+        "Broadsheet Template: Modular HTML5 semantic layout structure dividing editorials, portfolios, and about directories.",
+        "Styling Modules: Highly segmented CSS stylesheets grouping core design tokens, cinematic shutter keyframes, and 4K media queries.",
+        "Theme State Machine: Localized JavaScript state controller caching broadsheet/darkroom modes in the browser storage."
+      ],
+      challenges: [
+        "Shutter Blade Mechanics: Coordinating multi-segment shutter CSS rotate/clip pathways to open and close smoothly in synchronization with asset loads.",
+        "Realistic Broadsheet Shadows: Implementing micro-interactive radial ambient shadows to simulate light leaking behind editorial paper."
+      ],
+      githubUrl: "https://github.com/gourav-sirvi/Portfolio.",
+      demoUrl: "https://exe12-3.netlify.app/",
     }
   ],
   experience: [

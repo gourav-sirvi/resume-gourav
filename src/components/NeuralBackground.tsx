@@ -124,6 +124,7 @@ export default function NeuralBackground() {
     // Animation Loop
     const draw = () => {
       ctx.clearRect(0, 0, width, height);
+      const isLight = document.body.classList.contains("light-mode");
 
       // --- LAYER 2: Stars Twinkling ---
       stars.forEach((s) => {
@@ -136,7 +137,7 @@ export default function NeuralBackground() {
 
         ctx.beginPath();
         ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255, 255, 255, ${s.alpha})`;
+        ctx.fillStyle = isLight ? `rgba(15, 23, 42, ${s.alpha * 0.25})` : `rgba(255, 255, 255, ${s.alpha})`;
         ctx.fill();
       });
 
@@ -150,7 +151,7 @@ export default function NeuralBackground() {
 
         ctx.beginPath();
         ctx.arc(d.x, d.y, d.radius, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(168, 85, 247, ${d.alpha * 0.5})`; // Purple dust tint
+        ctx.fillStyle = isLight ? `rgba(124, 58, 237, ${d.alpha * 0.15})` : `rgba(168, 85, 247, ${d.alpha * 0.5})`; // Purple dust tint
         ctx.fill();
       });
 
@@ -164,7 +165,7 @@ export default function NeuralBackground() {
 
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(6, 182, 212, 0.4)"; // Cyan particles glow
+        ctx.fillStyle = isLight ? "rgba(79, 70, 229, 0.3)" : "rgba(6, 182, 212, 0.4)"; // Indigo vs Cyan
         ctx.fill();
       });
 
@@ -184,7 +185,7 @@ export default function NeuralBackground() {
             ctx.beginPath();
             ctx.moveTo(p1.x, p1.y);
             ctx.lineTo(p2.x, p2.y);
-            ctx.strokeStyle = `rgba(120, 119, 198, ${alpha})`;
+            ctx.strokeStyle = isLight ? `rgba(79, 70, 229, ${alpha * 0.8})` : `rgba(120, 119, 198, ${alpha})`;
             ctx.lineWidth = 0.65;
             ctx.stroke();
           }
@@ -202,11 +203,7 @@ export default function NeuralBackground() {
             ctx.moveTo(p1.x, p1.y);
             ctx.lineTo(mouseRef.current.x, mouseRef.current.y);
 
-            const grad = ctx.createLinearGradient(p1.x, p1.y, mouseRef.current.x, mouseRef.current.y);
-            grad.addColorStop(0, `rgba(168, 85, 247, ${alpha * 0.4})`); // Purple
-            grad.addColorStop(1, `rgba(6, 182, 212, ${alpha * 0.75})`);  // Cyan
-
-            ctx.strokeStyle = grad;
+            ctx.strokeStyle = isLight ? `rgba(79, 70, 229, ${alpha * 0.6})` : `rgba(6, 182, 212, ${alpha * 0.75})`;
             ctx.lineWidth = 0.85;
             ctx.stroke();
           }

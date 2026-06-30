@@ -278,32 +278,167 @@ function SmartMicPlayground() {
    2. AIRMOUSE AI SANDBOX
    ============================================== */
 function AirMousePlayground() {
-  const [coords, setCoords] = useState({ x: 50, y: 50 });
   const [gestureState, setGestureState] = useState<"IDLE" | "NAVIGATING" | "PINCH_CLICK" | "DOUBLE_PINCH">("IDLE");
   const [clicksCount, setClicksCount] = useState(0);
   const sandboxRef = useRef<HTMLDivElement>(null);
+  const radarCanvasRef = useRef<HTMLCanvasElement>(null);
+  const coordsRef = useRef({ x: 50, y: 50 });
+  const coordsTextRef = useRef<HTMLSpanElement>(null);
+
+  const drawSkeletalHand = (x: number, y: number, state: string) => {
+    const canvas = radarCanvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    if (canvas.width !== canvas.clientWidth || canvas.height !== canvas.clientHeight) {
+      canvas.width = canvas.clientWidth;
+      canvas.height = canvas.clientHeight;
+    }
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    const px = (x / 100) * canvas.width;
+    const py = (y / 100) * canvas.height;
+
+    const wx = 0.5 * canvas.width;
+    const wy = 0.85 * canvas.height;
+
+    const j1x = px - 0.06 * canvas.width;
+    const j1y = py + 0.10 * canvas.height;
+
+    const j2x = px - 0.02 * canvas.width;
+    const j2y = py + 0.24 * canvas.height;
+
+    const tx = px - 0.16 * canvas.width;
+    const ty = py + 0.16 * canvas.height;
+
+    ctx.lineWidth = 1.5;
+
+    ctx.beginPath();
+    ctx.moveTo(px, py);
+    ctx.lineTo(j1x, j1y);
+    ctx.strokeStyle = "#818cf8";
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(j1x, j1y);
+    ctx.lineTo(j2x, j2y);
+    ctx.strokeStyle = "#818cf8";
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(j2x, j2y);
+    ctx.lineTo(tx, ty);
+    ctx.strokeStyle = "#a855f7";
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(j2x, j2y);
+    ctx.lineTo(wx, wy);
+    ctx.strokeStyle = "#4f46e5";
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(wx, wy, 6, 0, Math.PI * 2);
+    ctx.fillStyle = "#4f46e5";
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(j2x, j2y, 4.5, 0, Math.PI * 2);
+    ctx.fillStyle = "#818cf8";
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(tx, ty, 4, 0, Math.PI * 2);
+    ctx.fillStyle = "#a855f7";
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(j1x, j1y, 4.5, 0, Math.PI * 2);
+    ctx.fillStyle = "#818cf8";
+    ctx.fill();
+
+    ctx.beginPath();
+    const isPinch = state === "PINCH_CLICK" || state === "DOUBLE_PINCH";
+    const radius = isPinch ? 8 : 5;
+    ctx.arc(px, py, radius, 0, Math.PI * 2);
+    ctx.fillStyle = isPinch ? "#eab308" : "#06b6d4";
+    ctx.fill();
+  };
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!sandboxRef.current) return;
     const rect = sandboxRef.current.getBoundingClientRect();
     const x = ((e.clientX - rect.left) / rect.width) * 100;
     const y = ((e.clientY - rect.top) / rect.height) * 100;
-    setCoords({ x, y });
-    setGestureState("NAVIGATING");
+
+    coordsRef.current = { x, y };
+
+    if (coordsTextRef.current) {
+      coordsTextRef.current.textContent = `(${x.toFixed(1)}%, ${y.toFixed(1)}%)`;
+    }
+
+    let nextState = gestureState;
+    if (gestureState === "IDLE") {
+      nextState = "NAVIGATING";
+      setGestureState("NAVIGATING");
+    }
+
+    drawSkeletalHand(x, y, nextState);
   };
 
-  const handleMouseDown = () => {
+  const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
     setGestureState("PINCH_CLICK");
     setClicksCount((prev) => prev + 1);
+
+    const { x, y } = coordsRef.current;
+    drawSkeletalHand(x, y, "PINCH_CLICK");
+
+    // Dynamic lightweight click ripple element
+    if (sandboxRef.current) {
+      const ripple = document.createElement("div");
+      ripple.className = "absolute rounded-full border border-yellow-400/80 pointer-events-none scale-0 opacity-100 transition-all duration-300";
+      ripple.style.left = `${x}%`;
+      ripple.style.top = `${y}%`;
+      ripple.style.width = "60px";
+      ripple.style.height = "60px";
+      ripple.style.transform = "translate(-50%, -50%)";
+      sandboxRef.current.appendChild(ripple);
+
+      // Trigger animation frame layout transition
+      requestAnimationFrame(() => {
+        ripple.style.transform = "translate(-50%, -50%) scale(1)";
+        ripple.style.opacity = "0";
+      });
+
+      setTimeout(() => ripple.remove(), 300);
+    }
   };
 
   const handleMouseUp = () => {
     setGestureState("NAVIGATING");
+    const { x, y } = coordsRef.current;
+    drawSkeletalHand(x, y, "NAVIGATING");
   };
 
   const handleDoubleClick = () => {
     setGestureState("DOUBLE_PINCH");
-    setTimeout(() => setGestureState("NAVIGATING"), 800);
+    const { x, y } = coordsRef.current;
+    drawSkeletalHand(x, y, "DOUBLE_PINCH");
+    setTimeout(() => {
+      setGestureState("NAVIGATING");
+      drawSkeletalHand(coordsRef.current.x, coordsRef.current.y, "NAVIGATING");
+    }, 800);
+  };
+
+  const handleMouseLeave = () => {
+    setGestureState("IDLE");
+    const canvas = radarCanvasRef.current;
+    if (canvas) {
+      const ctx = canvas.getContext("2d");
+      if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
   };
 
   return (
@@ -332,7 +467,7 @@ function AirMousePlayground() {
           </div>
           <div className="flex justify-between py-1 border-b border-white/3">
             <span className="text-slate-500">MAPPED COORDS (X, Y):</span>
-            <span className="text-white">({coords.x.toFixed(1)}%, {coords.y.toFixed(1)}%)</span>
+            <span ref={coordsTextRef} className="text-white">(50.0%, 50.0%)</span>
           </div>
           <div className="flex justify-between py-1 border-b border-white/3">
             <span className="text-slate-500">LANDMARKS DETECTED:</span>
@@ -370,6 +505,7 @@ function AirMousePlayground() {
         onMouseDown={handleMouseDown}
         onMouseUp={handleMouseUp}
         onDoubleClick={handleDoubleClick}
+        onMouseLeave={handleMouseLeave}
         className="lg:col-span-7 glass-card rounded-2xl border-white/5 relative overflow-hidden h-[400px] flex items-center justify-center cursor-none select-none bg-slate-950/40"
       >
         {/* Grid HUD */}
@@ -388,28 +524,11 @@ function AirMousePlayground() {
         <div className="absolute w-[200px] h-[200px] border border-cyan-500/5 rounded-full pointer-events-none" />
         <div className="absolute w-[320px] h-[320px] border border-purple-500/5 rounded-full pointer-events-none" />
 
-        {/* Mapped skeletal hand visual following cursor */}
-        {gestureState !== "IDLE" && (
-          <svg className="w-full h-full absolute inset-0 pointer-events-none z-10">
-            {/* Index tip tracker */}
-            <circle cx={`${coords.x}%`} cy={`${coords.y}%`} r={gestureState === "PINCH_CLICK" ? 8 : 5} fill={gestureState === "PINCH_CLICK" ? "#eab308" : "#06b6d4"} className="transition-all" />
-            
-            {/* Connections */}
-            <line x1={`${coords.x}%`} y1={`${coords.y}%`} x2={`${coords.x - 6}%`} y2={`${coords.y + 10}%`} stroke="#818cf8" strokeWidth="1.5" />
-            <circle cx={`${coords.x - 6}%`} cy={`${coords.y + 10}%`} r="4.5" fill="#818cf8" />
-            
-            <line x1={`${coords.x - 6}%`} y1={`${coords.y + 10}%`} x2={`${coords.x - 2}%`} y2={`${coords.y + 24}%`} stroke="#818cf8" strokeWidth="1.5" />
-            <circle cx={`${coords.x - 2}%`} cy={`${coords.y + 24}%`} r="4.5" fill="#818cf8" />
-
-            {/* Thumb joint */}
-            <line x1={`${coords.x - 2}%`} y1={`${coords.y + 24}%`} x2={`${coords.x - 16}%`} y2={`${coords.y + 16}%`} stroke="#a855f7" strokeWidth="1.5" />
-            <circle cx={`${coords.x - 16}%`} cy={`${coords.y + 16}%`} r="4" fill="#a855f7" />
-
-            {/* Wrist anchor */}
-            <line x1={`${coords.x - 2}%`} y1={`${coords.y + 24}%`} x2="50%" y2="85%" stroke="#4f46e5" strokeWidth="1.5" />
-            <circle cx="50%" cy="85%" r="6" fill="#4f46e5" />
-          </svg>
-        )}
+        {/* Mapped skeletal hand visual canvas */}
+        <canvas 
+          ref={radarCanvasRef}
+          className="absolute inset-0 w-full h-full pointer-events-none z-10"
+        />
 
         {/* Interactive instructions label */}
         <div className="absolute bottom-4 left-6 right-6 text-center pointer-events-none">
@@ -417,17 +536,6 @@ function AirMousePlayground() {
             MOVE = Move cursor // CLICK = Pinch click // DOUBLE-CLICK = Double pinch click
           </span>
         </div>
-
-        {/* Display virtual click ripple */}
-        {gestureState === "PINCH_CLICK" && (
-          <motion.div
-            initial={{ width: 0, height: 0, opacity: 0.8 }}
-            animate={{ width: 80, height: 80, opacity: 0 }}
-            className="absolute rounded-full border border-yellow-400 pointer-events-none"
-            style={{ left: `${coords.x}%`, top: `${coords.y}%`, transform: "translate(-50%, -50%)" }}
-            transition={{ duration: 0.4 }}
-          />
-        )}
       </div>
     </motion.div>
   );

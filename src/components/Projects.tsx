@@ -199,6 +199,53 @@ function ProjectCard({ project, onOpen }: ProjectCardProps) {
             </div>
           </div>
         )}
+
+        {/* Editorial Portfolio Card Visual */}
+        {project.id === "editorial-portfolio" && (
+          <div className="w-full h-full relative flex items-center justify-center overflow-hidden bg-slate-950/80">
+            {/* Broadsheet paper grid overlay */}
+            <div className="absolute inset-4 border border-white/5 bg-white/2 rounded p-3 flex flex-col justify-between font-serif opacity-30 select-none">
+              <div className="border-b border-white/10 pb-1 flex justify-between items-center text-[7px] tracking-wider uppercase">
+                <span>Solano Gazette</span>
+                <span>Issue #12</span>
+              </div>
+              <div className="flex-1 flex gap-2 mt-2">
+                <div className="flex-1 border-r border-white/5 pr-1 text-[5px] leading-tight space-y-1">
+                  <div className="font-bold text-[8px] leading-none mb-1">MIRA SOLANO</div>
+                  <div>Editorial Photographer showcase. Award-winning portfolio combinations.</div>
+                </div>
+                <div className="w-12 h-12 bg-white/5 border border-white/10 flex items-center justify-center relative rounded overflow-hidden">
+                  <div className="w-6 h-6 rounded-full border border-cyan-400/40 flex items-center justify-center">
+                    <div className="w-3 h-3 rounded-full border border-dashed border-cyan-400/60 animate-spin" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Hover Camera Shutter overlay */}
+            {isHovered && (
+              <motion.div 
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                className="absolute inset-0 bg-slate-950/90 flex flex-col items-center justify-center gap-2"
+              >
+                <div className="relative w-12 h-12 rounded-full border-2 border-cyan-400 flex items-center justify-center shadow-[0_0_15px_rgba(6,182,212,0.4)]">
+                  {[...Array(6)].map((_, i) => (
+                    <div 
+                      key={i}
+                      className="absolute w-6 h-[1.5px] bg-cyan-400/60 origin-left"
+                      style={{
+                        transform: `rotate(${i * 60}deg) translate(6px, 0)`
+                      }}
+                    />
+                  ))}
+                  <div className="w-4 h-4 bg-cyan-400 rounded-full animate-ping" />
+                </div>
+                <span className="text-[8px] font-mono tracking-widest text-cyan-400 uppercase">Shutter Active</span>
+              </motion.div>
+            )}
+          </div>
+        )}
       </div>
 
       {/* 2. Title & Tech Description (Bottom Half) */}
@@ -342,6 +389,40 @@ function ProjectModal({ project, onClose }: ProjectModalProps) {
                           <div className="absolute bottom-1 right-2 text-[9px] font-mono text-slate-500">Movenet</div>
                         </div>
                         <div className="text-xs font-semibold text-emerald-400">Pushup detected! Form: 98% CORRECT</div>
+                      </div>
+                    )}
+
+                    {project.id === "editorial-portfolio" && (
+                      <div className="space-y-3">
+                        <div className="text-xs font-mono text-slate-400">Loading BroadSheet Theme / DarkRoom modules...</div>
+                        <div className="w-32 h-20 border border-white/10 rounded-xl bg-slate-900 mx-auto flex items-center justify-center relative overflow-hidden">
+                          <div className="absolute inset-2 flex flex-col justify-between font-serif opacity-40 text-[5px] leading-tight text-slate-400">
+                            <div className="border-b border-white/10 pb-1 text-center font-bold tracking-wider text-[6px]">THE MIRA EDITORIAL</div>
+                            <div className="flex-1 flex gap-1.5 mt-1">
+                              <div className="flex-1 space-y-1">
+                                <div className="h-1 bg-white/20 w-3/4 rounded" />
+                                <div className="h-1 bg-white/10 w-full rounded" />
+                                <div className="h-1 bg-white/10 w-5/6 rounded" />
+                              </div>
+                              <div className="w-7 h-7 bg-white/5 rounded border border-white/10 flex items-center justify-center">
+                                <div className="w-3 h-3 rounded-full border border-cyan-400/40 flex items-center justify-center">
+                                  <div className="w-1 h-1 bg-cyan-400 rounded-full animate-pulse" />
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                          <motion.div 
+                            className="absolute inset-0 bg-slate-950/80 flex items-center justify-center"
+                            animate={{
+                              scale: [1, 0, 1],
+                              opacity: [0.95, 0, 0.95]
+                            }}
+                            transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+                          >
+                            <span className="text-[7px] font-mono text-cyan-400 tracking-widest uppercase">Shutter</span>
+                          </motion.div>
+                        </div>
+                        <div className="text-xs font-semibold text-purple-400">Layout mode: Broadsheet (Light Grid cached)</div>
                       </div>
                     )}
                   </div>
